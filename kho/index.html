@@ -126,7 +126,9 @@ dialog h2{margin:0 0 14px;font-size:18px}
 .truong .o-chu{width:100%;font-size:16px}
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .chan-hop{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-.loi-hop{color:var(--do);font-weight:600;margin:0}
+.loi-hop{color:var(--do);font-weight:600;margin:0;overflow-wrap:anywhere}
+.nhac-vao{margin:0 0 14px;font-size:15px} dialog h2:focus{outline:none} #nut-gg{display:flex;justify-content:center;min-height:44px;margin-bottom:12px;color-scheme:light} #nut-gg[hidden]{display:none} #nut-gg.cho{opacity:.45;pointer-events:none} .chan-hop.giua{justify-content:center}
+.dang-vao{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:18px 0 0;font-size:14px;overflow-wrap:anywhere}
 #noi{position:fixed;left:50%;bottom:calc(var(--day-duoi) + 16px);transform:translateX(-50%);z-index:60;background:var(--chu);color:#fff;padding:10px 16px;border-radius:8px;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 24px)}
 #noi button{border:0;background:none;color:var(--cam);font-weight:700}
 .trai td:not(.ten){white-space:nowrap}
@@ -676,7 +678,7 @@ var KhoLoi = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = KhoLoi;
 </script>
-<script>window.KHO_API="https://script.google.com/macros/s/AKfycbxQ9-RuzhxuAe5b1KaeAGI0sQLZYAvnPxN7z3LxyXXOrQE2K2LdRIjf-dE0uD_B_2ZYsQ/exec";</script>
+<script>window.KHO_API="https://script.google.com/macros/s/AKfycbxQ9-RuzhxuAe5b1KaeAGI0sQLZYAvnPxN7z3LxyXXOrQE2K2LdRIjf-dE0uD_B_2ZYsQ/exec";window.KHO_GG="462253306027-pk48mqbhs8korrmv0vhodl7gej5hlrhv.apps.googleusercontent.com";</script>
 <script>(function () {
   'use strict';
   var K = KhoLoi, $ = function (s, g) { return (g || document).querySelector(s); }, $$ = function (s, g) { return Array.from((g || document).querySelectorAll(s)); };
@@ -687,7 +689,7 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
   var hien = K.hienSo;
 
   // ═════════ Nơi lưu ═════════
-  var API = window.KHO_API || '', LA_SHEET = !!API || !!(typeof google !== 'undefined' && google.script && google.script.run);
+  var API = window.KHO_API || '', GG = API && window.KHO_GG || '', LA_SHEET = !!API || !!(typeof google !== 'undefined' && google.script && google.script.run);
   var nhoTam = {}; // dùng khi trình duyệt chặn bộ nhớ
   function boNho(k, v) {
     if (v !== undefined) nhoTam[k] = v;
@@ -726,7 +728,7 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
   /** Bản chính: gọi Apps Script, dữ liệu nằm trong Google Sheet */
   function goi(ham) {
     var ts = Array.prototype.slice.call(arguments, 1), dn = boNho('kho_dang_nhap') || {};
-    dn = { ma: dn.ma || '', nguoi: dn.nguoi || '' };
+    dn = dn.phien ? { phien: dn.phien } : { ma: dn.ma || '', nguoi: dn.nguoi || '' };
     return new Promise(function (ok, hong) {
       if (API) fetch(API, { method: 'POST', body: JSON.stringify({ ham: ham, dn: dn, ds: ts[0] }) }).then(function (r) { return r.json(); }).then(ok, hong);
       else google.script.run.withSuccessHandler(function (chu) { try { ok(JSON.parse(chu)); } catch (e) { hong(e); } }).withFailureHandler(hong).khoGoi(JSON.stringify({ ham: ham, dn: dn, ds: ts[0] }));
@@ -1260,8 +1262,9 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
       }).join('') + '<tr class="nhom"><td>Cộng</td><td></td><td>' + tc('nhap') + '</td><td>' + tc('xuat') + '</td><td></td><td class="ten">' + esc(h.dv) + '</td></tr></tbody></table></div>' : '<div class="trong">' + esc(h.ten) + ' chưa có nhập xuất, tồn ' + hien(h.tonDau || 0) + ' ' + esc(h.dv.toLowerCase()) + '.</div>') +
       '<h2 class="tua" style="margin-top:22px">Ai đã sửa gì</h2>' + ((S.nhatKy || []).length ? '<div class="cuon"><table class="trai ls-sua"><thead><tr><th class="l-l">LÚC</th><th class="l-ng">NGƯỜI</th><th class="l-n">SỔ NGÀY</th><th class="ten">MẶT HÀNG</th><th class="ten">THAY ĐỔI</th></tr></thead><tbody>' + S.nhatKy.slice(-100).reverse().map(function (l) {
         var x = K.tim(S, l.id), t = l.luc ? new Date(Date.parse(l.luc) + 7 * 36e5).toISOString() : ''; return '<tr><td>' + (t ? t.slice(11, 16) + ' ' + K.hienNgay(t.slice(0, 10)) : '') + '</td><td>' + esc(l.nguoi) + '</td><td>' + K.hienNgay(l.ngay) + '</td><td class="ten">' + esc(x ? x.ten : l.id) + '</td><td class="ten">' + esc(l.viec) + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="trong">Chưa có thay đổi nào.</div>');
+      }).join('') + '</tbody></table></div>' : '<div class="trong">Chưa có thay đổi nào.</div>') + (LA_SHEET ? htmlDangVao() : '');
   }
+  function htmlDangVao() { var dn = boNho('kho_dang_nhap') || {}; return '<p class="dang-vao"><span>Máy này vào kho bằng tên <b>' + esc(dn.nguoi) + '</b>' + (dn.email ? ' (' + esc(dn.email) + ')' : '') + '</span><button class="nut" data-lam="thoat">Thoát</button></p>'; }
 
   // ═════════ Hộp thoại ═════════
   function moHop(html, luc) {
@@ -1289,14 +1292,53 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
       }, function () { loi('Chưa lưu được, kiểm tra mạng rồi bấm Lưu lại.'); });
     });
   }
+  /** Vào kho: nút Google (chỉ email được cấp quyền), hoặc mã kho. Trang nào chưa cài nút Google thì chỉ có mã kho. */
   function hoiMa(loi) {
-    var dn = boNho('kho_dang_nhap') || {};
     if ($('#hop').open) return;
-    moHop('<h2>Vào kho hàng khô</h2><label class="truong"><span>Tên người nhập</span><input class="o-chu" name="nguoi" value="' + esc(dn.nguoi) + '" autocomplete="name"></label><label class="truong"><span>Mã kho</span><input class="o-chu" name="ma" type="password" autocomplete="current-password"></label><p class="loi-hop" role="alert">' + esc(dn.ma ? loi : '') + '</p><div class="chan-hop"><button class="nut chinh">Vào</button></div>', function (f, bao, dong) {
+    var dn = boNho('kho_dang_nhap') || {}; loi = dn.ma || dn.phien ? loi : '';
+    if (GG && !dn.ma) hopGoogle(loi); else hopMa(loi);
+  }
+  var ggDaDat = false;
+  function nutGoogle() {
+    var d = $('#hop'), o = $('#nut-gg', d), bao = function (t) { var l = $('.loi-hop', d); if (l) l.textContent = t; }; if (!o) return;
+    var ve = function () {
+      var gg = window.google && google.accounts && google.accounts.id; o = $('#nut-gg', d); if (!gg || !o) return;
+      if (!ggDaDat) { ggDaDat = true; gg.initialize({ client_id: GG, callback: nhanThe, ux_mode: 'popup' }); }
+      o.innerHTML = ''; gg.renderButton(o, { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular', logo_alignment: 'left', locale: 'vi', width: Math.min(320, Math.floor(o.offsetWidth) || 280) });
+    };
+    if (window.google && google.accounts) return ve();
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = ve;
+    sc.onerror = function () { sc.remove(); bao('Chưa tải được nút Google. Kiểm tra mạng rồi mở lại trang, hoặc vào bằng mã kho.'); }; document.head.appendChild(sc);
+  }
+  function nhanThe(r) {
+    var d = $('#hop'), l = $('.loi-hop', d), o = $('#nut-gg', d); if (!d.open || !o || o.classList.contains('cho')) return;
+    o.classList.add('cho'); l.textContent = ''; $('#gg-cho', d).hidden = false;
+    var xong = function (t) { o.classList.remove('cho'); $('#gg-cho', d).hidden = true; l.textContent = t; };
+    goi('khoGoogle', { the: r.credential }).then(function (k) {
+      if (!k.ok) return xong(k.loi || 'Chưa đăng nhập được. Thử lại nhé.');
+      boNho('kho_dang_nhap', { nguoi: k.nguoi, email: k.email, phien: k.phien }); d.close(); khoiDong();
+    }, function (e) { xong('Chưa kết nối được: ' + (e.message || 'mất mạng') + '. Thử lại nhé.'); });
+  }
+  function hopGoogle(loi) {
+    // Google chặn đăng nhập trong trình duyệt nằm bên trong Zalo, Facebook
+    var trongApp = /Zalo|FBAN|FBAV|Instagram|; wv\)/i.test(navigator.userAgent);
+    moHop('<h2 tabindex="-1" autofocus>Vào kho hàng khô</h2><p class="nhac-vao">' + (trongApp ? 'Google không cho đăng nhập ngay trong Zalo hoặc Facebook. Bấm nút ba chấm ở góc màn hình, chọn <b>Mở bằng trình duyệt</b>, rồi đăng nhập.' : 'Dùng email Google đã được chủ quán cấp quyền.') + '</p><div id="nut-gg"' + (trongApp ? ' hidden' : '') + '></div><p id="gg-cho" class="nhac-vao" role="status" hidden>Đang vào kho…</p><p class="loi-hop" role="alert">' + esc(loi) + '</p><div class="chan-hop giua"><button type="button" class="nut" data-vao="ma">Vào bằng mã kho</button></div>', function () {});
+    $('#hop').oncancel = function (e) { e.preventDefault(); };
+    $('#hop [data-vao]').onclick = function () { $('#hop').close(); hopMa(''); };
+    if (!trongApp) nutGoogle();
+  }
+  function thoat() {
+    if (thayDoi()) return noi('Còn ' + thayDoi() + ' dòng chưa lưu. Đợi lưu xong rồi hãy thoát.');
+    var xong = function () { boNho('kho_dang_nhap', null); location.reload(); }; goi('khoThoat').then(xong, xong);
+  }
+  function hopMa(loi) {
+    var dn = boNho('kho_dang_nhap') || {};
+    moHop('<h2>Vào kho hàng khô</h2><label class="truong"><span>Tên người nhập</span><input class="o-chu" name="nguoi" value="' + esc(dn.nguoi) + '" autocomplete="name"></label><label class="truong"><span>Mã kho</span><input class="o-chu" name="ma" type="password" autocomplete="current-password"></label><p class="loi-hop" role="alert">' + esc(loi) + '</p><div class="chan-hop">' + (GG ? '<button type="button" class="nut" data-vao="gg">Đăng nhập Google</button>' : '') + '<button class="nut chinh">Vào</button></div>', function (f, bao, dong) {
       if (!f.get('nguoi').trim() || !f.get('ma')) return bao('Điền đủ tên và mã kho');
       boNho('kho_dang_nhap', { nguoi: f.get('nguoi').trim(), ma: f.get('ma') }); dong(); khoiDong();
     });
     $('#hop').oncancel = function (e) { e.preventDefault(); };
+    if (GG) $('#hop [data-vao]').onclick = function () { $('#hop').close(); hopGoogle(''); };
   }
   var henNoi;
   function noi(chu, nut, lam) {
@@ -1395,7 +1437,7 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
       lui: function () { sangNgay(K.congNgay(ngay, -1)); }, toi: function () { sangNgay(K.congNgay(ngay, 1)); },
       kiem: function () { kiemKe = !kiemKe; veSo(); }, ben: function () { ben = !ben; boNho('kho_khung_ben', ben); veSo(); },
       mo: function () { moKhoa[ngay] = true; veSo(); }, in: function () { window.print(); }, them: function () { roiO(); hopHang(null); },
-      homnay: function () { sangNgay(hom); }, lich: function () { roiO(); thangMo = {}; moLich(); }, 'dong-lich': function () { $('#lich').close(); }, chep: chep, 'tich-het': tichHet, 'goi-y': dienGoiY, 'pt-lai': hoiGemini
+      homnay: function () { sangNgay(hom); }, lich: function () { roiO(); thangMo = {}; moLich(); }, 'dong-lich': function () { $('#lich').close(); }, chep: chep, 'tich-het': tichHet, 'goi-y': dienGoiY, 'pt-lai': hoiGemini, thoat: thoat
     })[d.lam]();
   });
   function toiDongLoi() {
@@ -1440,7 +1482,7 @@ if (typeof module !== 'undefined') module.exports = KhoLoi;
   }
   function dongBo() {
     if (!S || dangGui || document.hidden || $('#hop').open || $('#lich').open) return;
-    KHO.tai().then(function (s) { if (dangGui) return; var ky = kyHang(); nhanSo(s); donNhapDo(); tinhLai(); if (ky !== kyHang() && !luoiDangGo()) ve(); else capNhat(); }, function () {});
+    KHO.tai().then(function (s) { if (dangGui) return; var ky = kyHang(); nhanSo(s); donNhapDo(); tinhLai(); if (ky !== kyHang() && !luoiDangGo()) ve(); else capNhat(); }, function (e) { if (e.canMa) hoiMa(e.message); }); // mất mạng thì thôi, bị ngừng quyền thì phải đăng nhập lại
   }
   function kiemQuaNgay() {
     var moi = homNay(); if (!S || moi === hom) return;
