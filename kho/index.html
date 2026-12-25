@@ -170,7 +170,7 @@ dialog h2{margin:0 0 14px;font-size:18px}
   header{gap:0;padding:0} header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   /* Trạng thái lưu nổi lên khi cần rồi tự ẩn, không chiếm một dòng */
   #trang-thai{position:fixed;right:8px;bottom:calc(var(--day-duoi) + env(safe-area-inset-bottom) + 18px);z-index:28;padding:5px 12px;font-size:13px;border-radius:6px;background:var(--chu);color:#fff;box-shadow:0 3px 12px #0005;pointer-events:none}
-  #trang-thai.xong{animation:mo-dan 2s forwards} #trang-thai.loi{height:40px;pointer-events:auto}
+  #trang-thai:empty{display:none} #trang-thai.xong{animation:mo-dan 2s forwards} #trang-thai.loi{height:40px;pointer-events:auto}
   nav{flex:0 0 100%;height:var(--thanh-tren);gap:0} nav button{flex:1 1 auto;padding:0 3px;font-size:13px}
   .dem{min-width:16px;padding:0 4px;margin-left:2px;font-size:11px}
   main{padding:0 0 calc(var(--day-duoi) + env(safe-area-inset-bottom) + 24px)}
