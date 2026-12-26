@@ -1188,6 +1188,10 @@
         if (container) container.style.display = "block";
       }
     }
+    function docKhoaMayChu_() { // 26/12/2026: trạng thái khoá lấy từ máy chủ (nút khoá trang quản trị), máy chủ lỗi mới xem khoa.json
+      return fetch("https://script.google.com/macros/s/AKfycbxzF35ugPCL5jDZrmZzOSx4-ZsoEZimxM6lDKn4zYcajHimG_K1250pip16IEqsDHqQQg/exec", { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "layKhoaToanBo", args: [] }) })
+        .then(function(r) { return r.json(); }).then(function(r) { if (!r.ok || typeof r.result.khoa !== "boolean") throw new Error(r.error || "Chưa rõ"); return r.result; });
+    }
     function kiemTraKhoaToanHeThong(cb) {
       var urlGithub = "https://raw.githubusercontent.com/HMK-vn/Datban/main/khoa.json?_=" + Date.now();
       var urlLocal = "khoa.json?_=" + Date.now();
@@ -1212,8 +1216,8 @@
         if (typeof updateSubmitButtonState === "function") updateSubmitButtonState();
         if (cb) cb(_khoaToanHeThong);
       }
-      fetch(urlGithub, { cache: "no-store" })
-        .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      docKhoaMayChu_().catch(function() { return fetch(urlGithub, { cache: "no-store" })
+        .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }); })
         .then(xuLy)
         .catch(function() {
           fetch(urlLocal, { cache: "no-store" })

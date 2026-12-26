@@ -113,8 +113,12 @@
     <div class="foot">Hotline hỗ trợ: <b>0911.588.138</b></div>
   </div>
   <script>
-    fetch("https://raw.githubusercontent.com/HMK-vn/Datban/main/khoa.json?_=" + Date.now(), { cache: "no-store" })
-      .then(function(r) { return r.json(); })
+    function docKhoaMayChu_() { // 26/12/2026: trạng thái khoá lấy từ máy chủ (nút khoá trang quản trị), máy chủ lỗi mới xem khoa.json
+      return fetch("https://script.google.com/macros/s/AKfycbxzF35ugPCL5jDZrmZzOSx4-ZsoEZimxM6lDKn4zYcajHimG_K1250pip16IEqsDHqQQg/exec", { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "layKhoaToanBo", args: [] }) })
+        .then(function(r) { return r.json(); }).then(function(r) { if (!r.ok || typeof r.result.khoa !== "boolean") throw new Error(r.error || "Chưa rõ"); return r.result; });
+    }
+    docKhoaMayChu_().catch(function() { return fetch("https://raw.githubusercontent.com/HMK-vn/Datban/main/khoa.json?_=" + Date.now(), { cache: "no-store" })
+      .then(function(r) { return r.json(); }); })
       .catch(function() { return fetch("khoa.json?_=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); }); })
       .then(function(cfg) {
         if (cfg && cfg.khoa) {

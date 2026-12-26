@@ -983,7 +983,7 @@
       header.navbar-custom .nhom-nut-dau { display: grid !important; grid-template-columns: repeat(8, auto); justify-content: stretch; gap: 3px !important; } /* 26/12/2026: đủ 8 nút 1 dòng */
       header.navbar-custom .nhom-nut-dau > .btn { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 5px 1px 4px !important; font-size: 9px !important; line-height: 1.15; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; }
       header.navbar-custom .nhom-nut-dau .nut-ico, #lockToggleIcon { font-size: 15px; margin: 0 !important; }
-      #lockToggleText, .nut-tele .chu-nut { font-size: 0; } #lockToggleText::after, .nut-tele .chu-nut::after { font-size: 9px; } #lockToggleText::after { content: "Đang mở"; } .fa-lock + #lockToggleText::after { content: "Đã khoá"; } .nut-tele .chu-nut::after { content: "Tele"; }
+      #lockToggleText, .nut-tele .chu-nut { font-size: 0; } #lockToggleText::after, .nut-tele .chu-nut::after { font-size: 9px; } #lockToggleText::after { content: "Đang mở"; } .fa-lock + #lockToggleText::after { content: "Đã khoá"; } .fa-spinner + #lockToggleText::after { content: "Đợi…"; } .fa-circle-question + #lockToggleText::after { content: "Chưa rõ"; } .nut-tele .chu-nut::after { content: "Tele"; }
       header.navbar-custom .nhom-nut-dau > .chi-icon-dt .nhan-ngan, header.navbar-custom .nhom-nut-dau > .chi-icon-dt .chu-nut { display: inline !important; }
     }
     /* 16/11/2026 chủ quán: khoá giờ theo CỤM thứ — mỗi cụm 1 thẻ (chip thứ + dòng decor + dòng bàn thường) */
@@ -1207,7 +1207,7 @@
         <a href="https://hmk-vn.github.io/Datban/decor_tu6.html" class="btn btn-danger btn-sm fw-bold" target="_blank" title="Mở trang khách đặt bàn decor từ 6 khách"><i class="fa-solid fa-cake-candles nut-ico"></i><span class="nhan-dai">Decor từ 6 khách</span><span class="nhan-ngan">Decor ≥6</span><span class="nhan-so">≥6</span></a>
         <a href="thuong.html" class="btn btn-primary btn-sm fw-bold" target="_blank"><i class="fa-solid fa-utensils nut-ico"></i><span class="nhan-dai">Đặt bàn thường</span><span class="nhan-ngan">Thường</span></a>
         <a href="tracuu.html" class="btn btn-success btn-sm fw-bold" target="_blank"><i class="fa-solid fa-magnifying-glass nut-ico"></i>Tra cứu</a>
-        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" id="lockToggle" onclick="toggleBookingLock()" title="Bấm để khoá/mở khoá nhận đặt bàn trên web khách" style="background:#fdf6f0;color:#5a2e12;border:1px solid #d9b89e;"><i class="fa-solid fa-lock-open me-1" id="lockToggleIcon" style="color:#5a2e12;"></i><span id="lockToggleText">Đang nhận bàn</span></button>
+        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" id="lockToggle" onclick="toggleBookingLock()" title="Bấm để khoá/mở khoá nhận đặt bàn trên web khách" style="background:#fdf6f0;color:#5a2e12;border:1px solid #d9b89e;"><i class="fa-solid fa-spinner fa-spin me-1" id="lockToggleIcon" style="color:#5a2e12;"></i><span id="lockToggleText">Đang kiểm tra</span></button>
         <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" onclick="doiGiaoDien()" title="Đổi giao diện" id="nutGiaoDien"><i class="fa-solid fa-circle-half-stroke nut-ico"></i><span class="nhan-dai">Giao diện</span><span class="nhan-ngan">Màu</span></button>
         <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt nut-tele" onclick="caiTelegram()" title="Báo đơn mới / hoàn cọc về nhóm Telegram"><i class="fa-brands fa-telegram nut-ico"></i><span class="chu-nut">Telegram</span></button>
       </div>
@@ -1756,7 +1756,7 @@
     var admin = window.admin;
     // Gọi máy chủ qua cổng adminApi (kiểm tra mã bảo mật) - thay cho google.script.run.tenHam(...)
     var ADMIN_KEY = new URLSearchParams(location.search).get("key") || "";
-    var ADMIN_FNS = ["luuNgayLeDong","getInitialDashboardBundle","getTimelineTableData","searchDataTongRecords","saveOrUpdateDataTong","searchBookingCustomer","getEmailConfirmationDetails","sendCustomerConfirmationEmail","checkLastEmailSentTime","getCalendarDecorYearData","toggleCalendarDecorLockWeb","getPhanTichKhach","getLichTienCocNam","layBangDuyetTrangThai","datTrangThaiFormWeb","danhDauDaHoanCocWeb","xuLyTrangThaiWeb","thuTelegramWeb","luuDangKyPushQuanTri","thuPushQuanTri","caiTelegramWeb","luuGioiHanDecorT67Web","luuGioiHanNgayWeb","layKhoaGio","luuKhoaGioWeb","luuNgayKhoaWeb","luuNgayKhoaRiengWeb","layMauDecorTheoNgayWeb","layDonWebNghiNgo","danhDauDonWebXuLy","demAnhCu","xoaAnhCu"];
+    var ADMIN_FNS = ["luuKhoaToanBo","luuNgayLeDong","getInitialDashboardBundle","getTimelineTableData","searchDataTongRecords","saveOrUpdateDataTong","searchBookingCustomer","getEmailConfirmationDetails","sendCustomerConfirmationEmail","checkLastEmailSentTime","getCalendarDecorYearData","toggleCalendarDecorLockWeb","getPhanTichKhach","getLichTienCocNam","layBangDuyetTrangThai","datTrangThaiFormWeb","danhDauDaHoanCocWeb","xuLyTrangThaiWeb","thuTelegramWeb","luuDangKyPushQuanTri","thuPushQuanTri","caiTelegramWeb","luuGioiHanDecorT67Web","luuGioiHanNgayWeb","layKhoaGio","luuKhoaGioWeb","luuNgayKhoaWeb","luuNgayKhoaRiengWeb","layMauDecorTheoNgayWeb","layDonWebNghiNgo","danhDauDonWebXuLy","demAnhCu","xoaAnhCu"];
     // 🔔 Khung cài / thử thông báo Telegram (khung trên trang, không dùng hộp prompt vì vài trình duyệt chặn)
     function caiTelegram() {
       var k = document.getElementById("tgKhung");
@@ -3135,9 +3135,7 @@
       _ngayKhoa = k.ngayKhoa || [];
       veNgayKhoa_();
       _ngayRieng = k.ngayRieng || {}; veNgayKhoaRieng_();
-      var isAllLocked = _ngayKhoa.indexOf("ALL") !== -1;
-      localStorage.setItem("bookingLocked", isAllLocked ? "true" : "false");
-      applyBookingLock(isAllLocked);
+      if (typeof k.khoaToanBo === "boolean" && !_dangDoiKhoa) applyBookingLock(k.khoaToanBo);
       var cum = k.cum;
       if (!cum || !cum.length) { // server cũ chưa có cum: gộp decor/thuong kiểu cũ thành 1 cụm
         var thu = [].concat((k.decor && k.decor.thu) || [], (k.thuong && k.thuong.thu) || []).filter(function(t, i, a) { return a.indexOf(t) === i; });
@@ -4695,121 +4693,48 @@ function rutTenKhach_(goc) {
       if (iframe) iframe.style.pointerEvents = "auto";
     }
 
+    // 26/12/2026: trạng thái khoá lưu ở máy chủ, máy quản trị nào bấm cũng có tác dụng; luôn đọc lại trạng thái thật rồi mới báo
+    var _dangDoiKhoa = false;
+    function hienChoKhoa_(loi) {
+      var i = document.getElementById("lockToggleIcon"), t = document.getElementById("lockToggleText"), b = document.getElementById("lockToggle");
+      if (i) i.className = loi ? "fa-solid fa-circle-question me-1" : "fa-solid fa-spinner fa-spin me-1";
+      if (t) t.textContent = loi ? "Chưa rõ, bấm lại" : "Đang kiểm tra";
+      if (b && loi) b.title = "Chưa đọc được trạng thái khoá. Bấm để thử lại.";
+    }
+    function docKhoaThat_() {
+      return new Promise(function(ok, hong) {
+        google.script.run.withSuccessHandler(function(r) { r && typeof r.khoa === "boolean" ? ok(r.khoa) : hong(new Error("Máy chủ chưa trả trạng thái khoá")); }).withFailureHandler(hong).layKhoaToanBo();
+      });
+    }
     function toggleBookingLock() {
-      var isCurrentlyLocked = (_ngayKhoa && _ngayKhoa.indexOf("ALL") !== -1) ||
-                              (localStorage.getItem("bookingLocked") === "true");
-      var nextState = !isCurrentlyLocked;
-      
-      applyBookingLock(nextState);
-      localStorage.setItem("bookingLocked", nextState ? "true" : "false");
-
-      var btn = document.getElementById("lockToggle");
-      if (btn) btn.title = "Đang đồng bộ trạng thái lên GitHub & máy chủ...";
-
-      // 1. Đồng bộ lên GitHub contents/khoa.json qua GitHub REST API
-      var GH_TOKEN = localStorage.getItem("GH_ADMIN_TOKEN");
-      var apiGh = "https://api.github.com/repos/HMK-vn/Datban/contents/khoa.json";
-
-      if (GH_TOKEN) {
-        fetch(apiGh, {
-          headers: {
-            "Authorization": "token " + GH_TOKEN,
-            "Accept": "application/vnd.github.v3+json"
-          }
-        })
-        .then(function(res) { return res.json(); })
-        .then(function(info) {
-          var sha = info.sha;
-          var noiDung = {
-            khoa: nextState,
-            lyDo: "Túi Nướng Lavender hiện đang tạm ngưng nhận đặt bàn. Quý khách vui lòng liên hệ Hotline quán hoặc quay lại sau!",
-            capNhat: new Date().toISOString()
-          };
-          var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(noiDung, null, 2))));
-          return fetch(apiGh, {
-            method: "PUT",
-            headers: {
-              "Authorization": "token " + GH_TOKEN,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              message: (nextState ? "Khoá" : "Mở khoá") + " đặt bàn hệ thống (từ Admin)",
-              content: b64,
-              sha: sha,
-              branch: "main"
-            })
-          });
-        })
-        .then(function(putRes) {
-          if (!putRes.ok) console.warn("Lưu GitHub HTTP " + putRes.status);
-        })
-        .catch(function(err) {
-          console.error("Lỗi cập nhật GitHub khoa.json:", err);
+      if (_dangDoiKhoa) return;
+      _dangDoiKhoa = true; hienChoKhoa_();
+      var xong = function() { _dangDoiKhoa = false; };
+      docKhoaThat_().then(function(dang) {
+        applyBookingLock(dang);
+        if (!confirm(dang ? "Trang khách đang KHOÁ.\nMở nhận đặt bàn trở lại?" : "Trang khách đang MỞ nhận đặt bàn.\nKhoá lại, không cho khách đặt trên web?")) return;
+        hienChoKhoa_();
+        return new Promise(function(ok, hong) { adminRun().withSuccessHandler(ok).withFailureHandler(hong).luuKhoaToanBo(!dang); }).then(function(r) {
+          if (!r || r.khoa !== !dang) throw new Error("Máy chủ chưa đổi trạng thái");
+          applyBookingLock(r.khoa);
+          alert(r.khoa ? "🔒 ĐÃ KHOÁ. Khách không đặt bàn trên web được nữa.\nNhân viên vẫn nhập đơn bình thường." : "🔓 ĐÃ MỞ. Khách đặt bàn trên web được trở lại.\nCác ngày / giờ khoá riêng vẫn giữ nguyên.");
         });
-      }
-
-      // 2. Đồng bộ lên Google Apps Script nếu có session admin
-      if (typeof adminRun === "function") {
-        var dsMoi = nextState
-          ? (["ALL"].concat((_ngayKhoa || []).filter(function(x) { return x !== "ALL"; })))
-          : ((_ngayKhoa || []).filter(function(x) { return x !== "ALL"; }));
-        
-        adminRun()
-          .withSuccessHandler(function(k) {
-            if (k && k.ngayKhoa) _ngayKhoa = k.ngayKhoa;
-            else _ngayKhoa = dsMoi;
-          })
-          .withFailureHandler(function(err) {
-            console.warn("Lưu Apps Script:", err);
-          })
-          .luuNgayKhoaWeb(dsMoi);
-      }
-
-      alert(nextState 
-        ? "🔒 ĐÃ KHOÁ TOÀN BỘ!\nTất cả khách vào web (mọi ngày) sẽ bị chặn không thể đặt bàn." 
-        : "🔓 ĐÃ MỞ NHẬN BÀN TRỞ LẠI!\nCác cài đặt ngày khoá trước đó vẫn được giữ nguyên.");
+      }).catch(function(e) {
+        hienChoKhoa_(true);
+        return docKhoaThat_().then(function(t) { applyBookingLock(t); return t ? "Trang khách hiện vẫn đang KHOÁ." : "Trang khách hiện vẫn đang MỞ."; }, function() { return "Chưa đọc được trạng thái trang khách, vui lòng mở trang khách để xem."; })
+          .then(function(c) { alert("⚠️ CHƯA ĐỔI ĐƯỢC\n" + c + "\n\nLý do: " + (e && e.message || e)); });
+      }).then(xong, xong);
     }
 
     function initBookingLock() {
-      fetch("https://raw.githubusercontent.com/HMK-vn/Datban/main/khoa.json?_=" + Date.now(), { cache: "no-store" })
-        .then(function(r) { return r.json(); })
-        .catch(function() {
-          return fetch("khoa.json?_=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); });
-        })
-        .then(function(cfg) {
-          if (cfg && typeof cfg.khoa !== "undefined") {
-            applyBookingLock(!!cfg.khoa);
-            localStorage.setItem("bookingLocked", cfg.khoa ? "true" : "false");
-          } else {
-            var isLocked = localStorage.getItem("bookingLocked") === "true";
-            applyBookingLock(isLocked);
-          }
-        })
-        .catch(function() {
-          var isLocked = localStorage.getItem("bookingLocked") === "true";
-          applyBookingLock(isLocked);
-        });
+      if (_dangDoiKhoa) return;
+      docKhoaThat_().catch(function() { // máy chủ lỗi: xem khoa.json
+        return fetch("khoa.json?_=" + Date.now(), { cache: "no-store" }).then(function(r) { return r.json(); }).then(function(c) { if (typeof c.khoa !== "boolean") throw new Error("khoa.json"); return c.khoa; });
+      }).then(function(k) { if (!_dangDoiKhoa) applyBookingLock(k); }, function() { if (!_dangDoiKhoa) hienChoKhoa_(true); });
     }
 
     // Khởi tạo ngay trạng thái khoá khi script tải
     initBookingLock();
-    document.addEventListener("DOMContentLoaded", initBookingLock);
-
-    document.addEventListener("DOMContentLoaded", function() {
-      var dtModal = document.getElementById("dataTongModal");
-      if (dtModal) {
-        dtModal.addEventListener("show.bs.modal", function() {
-          if (localStorage.getItem("bookingLocked") === "true") {
-            setTimeout(function() { applyBookingLock(true); }, 50);
-          }
-        });
-        dtModal.addEventListener("shown.bs.modal", function() {
-          if (localStorage.getItem("bookingLocked") === "true") {
-            applyBookingLock(true);
-          }
-        });
-      }
-    });
   </script>
 </body>
 </html>
