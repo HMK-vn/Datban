@@ -980,9 +980,10 @@
       header.navbar-custom .nhom-nut-dau > .chi-icon-dt .nut-ico { margin-right: 0 !important; }
     }
     @media (max-width: 575.98px) { /* 15/11/2026 chủ quán: logo + 7 nút đầu trang cùng 1 hàng — biểu tượng trên, chữ ngắn dưới */
-      header.navbar-custom .nhom-nut-dau { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px !important; }
-      header.navbar-custom .nhom-nut-dau > .btn { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 5px 0 4px !important; font-size: 9px !important; line-height: 1.15; letter-spacing: -.1px; white-space: nowrap; overflow: hidden; }
-      header.navbar-custom .nhom-nut-dau .nut-ico { font-size: 15px; margin: 0 !important; }
+      header.navbar-custom .nhom-nut-dau { display: grid !important; grid-template-columns: repeat(8, auto); justify-content: stretch; gap: 3px !important; } /* 26/12/2026: đủ 8 nút 1 dòng */
+      header.navbar-custom .nhom-nut-dau > .btn { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 5px 1px 4px !important; font-size: 9px !important; line-height: 1.15; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; }
+      header.navbar-custom .nhom-nut-dau .nut-ico, #lockToggleIcon { font-size: 15px; margin: 0 !important; }
+      #lockToggleText, .nut-tele .chu-nut { font-size: 0; } #lockToggleText::after, .nut-tele .chu-nut::after { font-size: 9px; } #lockToggleText::after { content: "Đang mở"; } .fa-lock + #lockToggleText::after { content: "Đã khoá"; } .nut-tele .chu-nut::after { content: "Tele"; }
       header.navbar-custom .nhom-nut-dau > .chi-icon-dt .nhan-ngan, header.navbar-custom .nhom-nut-dau > .chi-icon-dt .chu-nut { display: inline !important; }
     }
     /* 16/11/2026 chủ quán: khoá giờ theo CỤM thứ — mỗi cụm 1 thẻ (chip thứ + dòng decor + dòng bàn thường) */
@@ -1207,8 +1208,8 @@
         <a href="thuong.html" class="btn btn-primary btn-sm fw-bold" target="_blank"><i class="fa-solid fa-utensils nut-ico"></i><span class="nhan-dai">Đặt bàn thường</span><span class="nhan-ngan">Thường</span></a>
         <a href="tracuu.html" class="btn btn-success btn-sm fw-bold" target="_blank"><i class="fa-solid fa-magnifying-glass nut-ico"></i>Tra cứu</a>
         <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" id="lockToggle" onclick="toggleBookingLock()" title="Bấm để khoá/mở khoá nhận đặt bàn trên web khách" style="background:#fdf6f0;color:#5a2e12;border:1px solid #d9b89e;"><i class="fa-solid fa-lock-open me-1" id="lockToggleIcon" style="color:#5a2e12;"></i><span id="lockToggleText">Đang nhận bàn</span></button>
-        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" onclick="doiGiaoDien()" title="Đổi giao diện" id="nutGiaoDien"><i class="fa-solid fa-circle-half-stroke nut-ico"></i><span class="nhan-dai">Giao diện</span><span class="nhan-ngan">Giao diện</span></button>
-        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" onclick="caiTelegram()" title="Báo đơn mới / hoàn cọc về nhóm Telegram"><i class="fa-brands fa-telegram nut-ico"></i><span class="chu-nut">Telegram</span></button>
+        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt" onclick="doiGiaoDien()" title="Đổi giao diện" id="nutGiaoDien"><i class="fa-solid fa-circle-half-stroke nut-ico"></i><span class="nhan-dai">Giao diện</span><span class="nhan-ngan">Màu</span></button>
+        <button type="button" class="btn btn-light btn-sm fw-bold chi-icon-dt nut-tele" onclick="caiTelegram()" title="Báo đơn mới / hoàn cọc về nhóm Telegram"><i class="fa-brands fa-telegram nut-ico"></i><span class="chu-nut">Telegram</span></button>
       </div>
       <span class="badge bg-light text-dark py-2 px-3 gio-dau"><i class="fa-solid fa-clock nut-ico"></i><span id="clockDisplay"></span></span>
     </div>
