@@ -57,7 +57,11 @@
   (function () {
     var k = new URLSearchParams(location.search).get("key");
     if (!k) { location.replace("index.html"); return; }
-    google.script.run.withSuccessHandler(function (ok) { if (!ok) location.replace("index.html"); }).kiemTraMaQuanTri(k);
+    google.script.run.withSuccessHandler(function (ok) { if (!ok) { try { localStorage.removeItem("tlNho"); } catch (e) {} location.replace("index.html"); } }).kiemTraMaQuanTri(k);
+    // 26/12/2026: hỏi danh sách bàn hôm nay ngay từ đầu, không chờ tải xong giao diện (loadTimeline nhận lại kết quả này)
+    var n = new Date(), hn = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+    window._tlSom = { ngay: hn, luc: Date.now(), p: new Promise(function (ok, fail) { google.script.run.withSuccessHandler(ok).withFailureHandler(fail).adminApi(k, "getTimelineTableData", [hn]); }) };
+    window._tlSom.p.catch(function () {});
   })();
 </script>
 <script>
@@ -121,6 +125,8 @@
     .nav-tabs .nav-link.active { color: #934c22; background-color: #ffffff; border-bottom: 3px solid #934c22; }
     .nav-tabs .nav-link.tab-highlight.active { color: #d07039; border-bottom: 3px solid #d07039; }
     .main-container { max-width: 1420px; margin: auto; }
+    #timelineContainer.tl-cu { opacity: .55; pointer-events: none; user-select: none; }
+    #tlDangCapNhat { background: #fff7e6; border: 1px solid #f0c987; color: #7a4a12; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
     .card-box { border-radius: 12px; border: none; box-shadow: 0 4px 16px rgba(0,0,0,0.06); background: white; }
     .timeline-col { background: #fefdfd; border-radius: 10px; border: 1px solid #e7cdbe; padding: 15px; }
     .timeline-card-table { background: #ffffff; border: 1.5px solid #e9d2c4; border-radius: 10px; padding: 12px 14px 26px 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); font-size: 13px; line-height: 1.5; color: #212529; position: relative; height: 100%; }
@@ -1950,38 +1956,26 @@
     });
 
     function loadInitialBundleFast_(fallbackToday) {
-      document.getElementById("listSmallDecor").innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-purple"></div> Đang tải...</div>';
-      document.getElementById("listLargeDecor").innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-danger"></div> Đang tải...</div>';
-      document.getElementById("listNormal").innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-primary"></div> Đang tải...</div>';
-
+      var lanDau = _tlLan; // 26/12/2026: gói này về sau thì không đè lên ngày nhân viên vừa chọn / số liệu mới đã hiện
       adminRun()
         .withFailureHandler(function(err) {
-          loadTimeline();
+          if (_tlLan === lanDau && !_tlMoi) loadTimeline();
           loadDataTongRecords();
           loadEmailConfirmation();
         })
         .withSuccessHandler(function(bundle) {
           if (!bundle || !bundle.success) {
-            loadTimeline();
+            if (_tlLan === lanDau && !_tlMoi) loadTimeline();
             loadDataTongRecords();
             loadEmailConfirmation();
             return;
           }
 
           var useDate = bundle.initDate || fallbackToday;
-          document.getElementById("timelineDateInput").value = useDate;
-          document.getElementById("displayTimelineDate").innerText = useDate;
-          if (bundle.timeline) {
-            var d = bundle.timeline;
-            document.getElementById("statTables").innerText = d.totalTables;
-            document.getElementById("statGuests").innerText = d.totalGuests;
-            document.getElementById("statDeposit").innerText = d.totalDeposit.toLocaleString("vi-VN");
-            document.getElementById("countSmallDecor").innerText = d.decorSmall.length;
-            document.getElementById("countLargeDecor").innerText = d.decorLarge.length;
-            document.getElementById("countNormal").innerText = d.normalTables.length;
-            renderTimelineCol("listSmallDecor", d.decorSmall, "decor-small");
-            renderTimelineCol("listLargeDecor", d.decorLarge, "decor-large");
-            renderTimelineCol("listNormal", d.normalTables, "normal");
+          if (_tlLan === lanDau && _tlMoi !== useDate) {
+            document.getElementById("timelineDateInput").value = useDate;
+            document.getElementById("displayTimelineDate").innerText = useDate;
+            if (bundle.timeline) { _tlLan++; tlNhanMoi_(useDate, bundle.timeline); }
           }
 
           cachedDtRecords = bundle.dtList || [];
@@ -2710,6 +2704,44 @@
       });
     }
 
+    // 26/12/2026: tải nhanh — hiện ngay danh sách lần xem trước (mờ, khoá bấm và khoá in) trong lúc chờ số mới từ máy chủ.
+    // Danh sách nhớ chỉ nằm trên máy này, gắn với đúng mã quản trị, tự bỏ sau 24 giờ, tối đa 4 ngày.
+    var _tlLan = 0, _tlMoi = ""; // lượt tải mới nhất; ngày đang hiện bằng số liệu mới
+    function tlMa_() { var h = 0, k = ADMIN_KEY; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; return String(h); }
+    function tlDocNho_() {
+      try {
+        var n = JSON.parse(localStorage.getItem("tlNho") || "null"), ds = {};
+        if (!n || n.ma !== tlMa_()) return {};
+        Object.keys(n.ds || {}).forEach(function(k) { if (Date.now() - n.ds[k].luc < 86400000) ds[k] = n.ds[k]; });
+        return ds;
+      } catch (e) { return {}; }
+    }
+    function tlGhiNho_(ngay, d) {
+      try {
+        var ds = tlDocNho_(); ds[ngay] = { luc: Date.now(), d: d };
+        Object.keys(ds).sort(function(a, b) { return ds[b].luc - ds[a].luc; }).slice(4).forEach(function(k) { delete ds[k]; });
+        localStorage.setItem("tlNho", JSON.stringify({ ma: tlMa_(), ds: ds }));
+      } catch (e) { try { localStorage.removeItem("tlNho"); } catch (e2) {} }
+    }
+    function tlBaoCu_(luc) {
+      var khung = document.getElementById("timelineContainer"), b = document.getElementById("tlDangCapNhat");
+      if (khung) khung.classList.toggle("tl-cu", !!luc);
+      if (!luc) { if (b) b.remove(); return; }
+      if (!b && khung) { b = document.createElement("div"); b.id = "tlDangCapNhat"; khung.parentNode.insertBefore(b, khung); }
+      var g = new Date(luc);
+      if (b) b.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang cập nhật… Danh sách dưới đây là lúc <b>' + ("0" + g.getHours()).slice(-2) + ":" + ("0" + g.getMinutes()).slice(-2) + (g.toDateString() === new Date().toDateString() ? "" : " hôm qua") + '</b>, chờ chút để bấm và in.';
+    }
+    function tlHien_(d) {
+      var dat = function(id, v) { var el = document.getElementById(id); if (el) el.innerText = v; };
+      dat("statTables", d.totalTables); dat("statGuests", d.totalGuests);
+      dat("statDeposit", Number(d.totalDeposit || 0).toLocaleString("vi-VN") + " đ");
+      dat("countSmallDecor", (d.decorSmall || []).length); dat("countLargeDecor", (d.decorLarge || []).length); dat("countNormal", (d.normalTables || []).length);
+      renderTimelineCol("listSmallDecor", d.decorSmall || [], "decor-small");
+      renderTimelineCol("listLargeDecor", d.decorLarge || [], "decor-large");
+      renderTimelineCol("listNormal", d.normalTables || [], "normal");
+    }
+    function tlNhanMoi_(ngay, d) { tlBaoCu_(0); tlHien_(d); _tlMoi = ngay; tlGhiNho_(ngay, d); }
+
     function loadTimeline(optDate) {
       var dateInput = document.getElementById("timelineDateInput");
       var dateVal = optDate || (dateInput && dateInput.value);
@@ -2721,49 +2753,28 @@
       var tlDisp = document.getElementById("displayTimelineDate");
       if (tlDisp) tlDisp.innerText = dateVal;
 
-      var smEl = document.getElementById("listSmallDecor");
-      if (smEl) smEl.innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-purple"></div> Đang tải...</div>';
-      var lgEl = document.getElementById("listLargeDecor");
-      if (lgEl) lgEl.innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-danger"></div> Đang tải...</div>';
-      var nmEl = document.getElementById("listNormal");
-      if (nmEl) nmEl.innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-primary"></div> Đang tải...</div>';
+      var lan = ++_tlLan, taiLai = _tlMoi === dateVal, nho = taiLai ? null : tlDocNho_()[dateVal]; // tải lại cùng ngày (vừa lưu / sửa đơn) thì chờ số mới, không hiện số cũ
+      _tlMoi = "";
+      var daHien = false;
+      if (nho) { try { tlHien_(nho.d); daHien = true; } catch (eN) {} }
+      _tlItems = {}; // chưa có số mới thì nút in báo "đợi tải xong"
+      tlBaoCu_(daHien ? nho.luc : 0);
+      if (!daHien) [["listSmallDecor", "purple"], ["listLargeDecor", "danger"], ["listNormal", "primary"]].forEach(function(o) {
+        var el = document.getElementById(o[0]);
+        if (el) el.innerHTML = '<div class="col-12 text-center py-3 text-muted small"><div class="spinner-border spinner-border-sm text-' + o[1] + '"></div> Đang tải...</div>';
+      });
 
-      if (typeof google === "undefined" || !google.script || !google.script.run || typeof adminRun !== "function") {
-        baoLoiTimeline_(dateVal, "Trang chưa kết nối được máy chủ");
-        return;
-      }
-
-      adminRun()
-        .withFailureHandler(function(err) {
-          console.warn("loadTimeline failed:", err);
-          baoLoiTimeline_(dateVal, String(err && err.message || err || "Lỗi kết nối"));
-        })
-        .withSuccessHandler(function(res) {
-          if (!res || !res.success || !res.data) {
-            console.warn("loadTimeline unsuccessful:", res && res.message);
-            baoLoiTimeline_(dateVal, (res && res.message) || "Máy chủ không trả dữ liệu");
-            return;
-          }
-          var d = res.data;
-          var statTables = document.getElementById("statTables");
-          if (statTables) statTables.innerText = d.totalTables;
-          var statGuests = document.getElementById("statGuests");
-          if (statGuests) statGuests.innerText = d.totalGuests;
-          var statDeposit = document.getElementById("statDeposit");
-          if (statDeposit) statDeposit.innerText = Number(d.totalDeposit || 0).toLocaleString("vi-VN") + " đ";
-
-          var countSmall = document.getElementById("countSmallDecor");
-          if (countSmall) countSmall.innerText = (d.decorSmall && d.decorSmall.length) || 0;
-          var countLarge = document.getElementById("countLargeDecor");
-          if (countLarge) countLarge.innerText = (d.decorLarge && d.decorLarge.length) || 0;
-          var countNorm = document.getElementById("countNormal");
-          if (countNorm) countNorm.innerText = (d.normalTables && d.normalTables.length) || 0;
-
-          renderTimelineCol("listSmallDecor", d.decorSmall || [], "decor-small");
-          renderTimelineCol("listLargeDecor", d.decorLarge || [], "decor-large");
-          renderTimelineCol("listNormal", d.normalTables || [], "normal");
-        })
-        .getTimelineTableData(dateVal);
+      var loi = function(ly) { if (lan !== _tlLan) return; tlBaoCu_(0); baoLoiTimeline_(dateVal, ly); };
+      if (typeof google === "undefined" || !google.script || !google.script.run || typeof adminRun !== "function") return loi("Trang chưa kết nối được máy chủ");
+      var hong = function(err) { console.warn("loadTimeline failed:", err); loi(String(err && err.message || err || "Lỗi kết nối")); };
+      var xong = function(res) {
+        if (lan !== _tlLan) return; // đã chọn ngày khác trong lúc chờ
+        if (!res || !res.success || !res.data) return loi((res && res.message) || "Máy chủ không trả dữ liệu");
+        tlNhanMoi_(dateVal, res.data);
+      };
+      var som = window._tlSom; window._tlSom = null;
+      if (som && som.ngay === dateVal && Date.now() - som.luc < 30000) { som.p.then(xong, hong); return; }
+      adminRun().withFailureHandler(hong).withSuccessHandler(xong).getTimelineTableData(dateVal);
     }
 
     window.admin = window.admin || {};
